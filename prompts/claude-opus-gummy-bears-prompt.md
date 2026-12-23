@@ -1,10 +1,10 @@
-# Gummy Bears: Prompt for Claude Opus 5.5
+# Gummy Bears: Prompt for Claude Opus 5.6
 
 One prompt that builds the whole jelly gummy bear toy (soft-body physics, grab and fling, sound effects) in a single reply, plus two short follow-ups.
 
 ## How to use it
 
-1. New chat with Claude Opus 5.5. If your app has an extended thinking or effort setting, turn it up: this is a big build.
+1. New chat with Claude Opus 5.6. If your app has an effort setting, turn it up: this is a big build.
 2. Paste **The prompt** below. It should come back with one complete HTML file (an artifact in the Claude app).
 3. Optional but recommended: send the **Review pass** follow-up. A second look catches most bugs.
 4. Something broken? Send the **Bug report** with what you saw.
@@ -13,7 +13,7 @@ One prompt that builds the whole jelly gummy bear toy (soft-body physics, grab a
 ## The prompt
 
 ````text
-I'd like you to build a single-file web toy: 3D see-through jelly gummy bears with real soft-body physics, in three.js. This has been built successfully once before, so below you'll find the goal, the constraints, the design decisions that worked, and the mistakes that were already made and fixed. Please plan first, then deliver one complete, polished HTML file.
+I'd like you to build a single-file web toy: 3D see-through jelly gummy bears with real soft-body physics, in three.js. This has been built successfully once before, so below you'll find the goal, the constraints, the design decisions that worked, and the mistakes that were already made and fixed. Please deliver one complete, polished HTML file.
 
 <goal>
 A toy with candy-commercial quality that someone pulls up on their phone to show their family, and they say "whoa". Gummy bears drop in, land with a squash, wobble, and settle like real jelly. You can grab a bear and pull it: it stretches and sags as one piece, then snaps back with a wobble. You can fling it, tap empty space to drop a new bear, shake the table, reset, and hear squishy sound effects. The physics is the heart of it. It should feel physically real, not like a canned animation.
@@ -47,6 +47,7 @@ Use this as your starting architecture. Change it only for a clearly better reas
 - Render mesh: polygonize the SDF once (surface nets or marching cubes, about 3–7k triangles) and share it between bears. Skin each vertex to its 4 nearest particles using per-particle affine frames from the clusters. GPU skinning (a float texture of frames) scales best; CPU skinning is fine for up to 16 bears.
 - Known-good numbers: a bear is about 2.4 units tall, gravity 17, air damping 0.12, speed cap 24, floor friction 0.9, bear-to-bear friction 0.55, restitution very low (jelly doesn't bounce much). The Jiggle slider maps stiffness k from 1800 (wobbly) to 6000 (firm), exponentially.
 - Arena: invisible walls sized to the viewport, with a camera that fits it. Cap the scene at 16 bears: the oldest shrinks away smoothly when a new one drops.
+- Data and frame order: typed arrays per bear slot. Each frame runs input → substeps of shape matching, integrate, contacts → sounds → skinning → render.
 </physics_design_that_worked>
 
 <interaction>
@@ -140,9 +141,8 @@ Before you finalize, check the code against each of these:
 </acceptance>
 
 <process>
-1. Plan briefly first: the module layout, the data structures (typed arrays per bear slot), and the per-frame order (input → substeps of shape matching, integrate, contacts → sounds → skinning → render).
-2. Write the complete file.
-3. Review your own code against <hard_constraints> and <acceptance>, item by item, and fix what you find before finishing. Then tell me plainly anything you could not verify.
+1. Write the complete file.
+2. Review your own code against <hard_constraints> and <acceptance>, item by item, and fix what you find before finishing. Then tell me plainly anything you could not verify.
 </process>
 
 <output_format>
@@ -161,10 +161,9 @@ If you are in an environment with a shell (for example Claude Code), save the fi
 ## Follow-up: Review pass
 
 ````text
-Great. Now do a careful second pass as if you were a picky reviewer seeing this for the first time:
-1. Re-read the whole file and list the 5 most likely bugs or weak spots (physics stability, touch handling, audio unlock, phone layout, performance), each with the line or function.
-2. Fix them.
-3. Run through <acceptance> again, item by item.
+Great. Now do a second pass:
+1. Check the whole file against <acceptance>, item by item, and list the real bugs or weak spots you find (physics stability, touch handling, audio unlock, phone layout, performance), each with the line or function. If you find none, say so.
+2. Fix them, then re-check the <acceptance> items your fixes touch.
 Then deliver the complete updated file.
 ````
 
