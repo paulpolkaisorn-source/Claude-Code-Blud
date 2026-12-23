@@ -1253,7 +1253,7 @@ const S = {
   chatCtl: null,
 };
 const VIEWS = ['today', 'train', 'coach', 'fuel', 'progress', 'lore'];
-let SAMPLE = null, PERMS = null, TIER = 'quick';
+let SAMPLE = null, PERMS = null;
 
 /* =========================================================
    Small render helpers
@@ -1769,7 +1769,8 @@ function putCoach(patch) { Store.put('coach', Object.assign(clone(coachDoc()), p
 function setOpt(k, v) { const o = copts(); o[k] = v; putCoach({ opts: o }); }
 const chatMsgs = () => (Store.docs.chat && Array.isArray(Store.docs.chat.m) ? Store.docs.chat.m : []);
 function putChat(m) { Store.put('chat', { m: m.slice(-30) }); }
-const aiOpts = (o) => (TIER ? Object.assign({ modelTier: TIER }, o) : o);
+// viewers who can't use this model get Claude's default model instead, without an error
+const aiOpts = (o) => Object.assign({ model: 'claude-opus-5-6', effort: 'medium' }, o);
 
 function aiErr(code) {
   if (code === 'not_granted') { S.ai = 'off'; S.aiWhy = 'denied'; return 'AI permission is turned off for this page, so the built-in coach takes over.'; }
@@ -1848,7 +1849,7 @@ Hard rules, never break them:
 - Energy: tired means fewer sets and lighter; fired up still means no max-outs.
 
 Reply with only JSON, no other text, in exactly this shape:
-{"title":"2-4 word workout name","intro":"1-2 short hype sentences for a 13-year-old about today's focus","exercises":[{"id":"goblet-squat","sets":2,"lo":10,"hi":12,"weight":6,"cue":"one short form cue"}],"closer":"one short sentence for after the workout"}
+{"title":"2-4 word workout name","intro":"1-2 short hype sentences for a ${prof().age}-year-old about today's focus","exercises":[{"id":"goblet-squat","sets":2,"lo":10,"hi":12,"weight":6,"cue":"one short form cue"}],"closer":"one short sentence for after the workout"}
 
 ATHLETE
 ${athleteSummary()}
@@ -2011,7 +2012,7 @@ function coachRules() {
     sess = `Workout in progress: ${sessName(o.w)}.\n${lines.join('\n')}`;
   }
   const av = availW();
-  return `You are Coach Forge, the friendly strength coach inside Forearm Forge, a training app for a ${prof().age}-year-old who is training toward arm wrestling and is a huge Devon Larratt fan. Talk like a cool older teammate: short answers (under 120 words unless they ask for more), casual, encouraging, a little meme humor is fine, never shame anyone about their body or strength. Plain text, no headings; short lists only when they help.
+  return `You are Coach Forge, the friendly strength coach inside Forearm Forge, a training app for a ${prof().age}-year-old who is training toward arm wrestling and is a huge Devon Larratt fan. Talk like a cool older teammate: short answers unless they ask for more, casual, encouraging, a little meme humor is fine, never shame anyone about their body or strength. Plain text, no headings; short lists only when they help.
 
 Rules you always follow:
 - Teen-safe lifting: 2-3 workouts a week on non-consecutive days, end sets with 2-3 reps left, no max lifts or 1-rep-max tests, slow controlled reps, an adult around when lifting, especially for new exercises.
@@ -2203,13 +2204,13 @@ function vCoach() {
 function planCard() {
   if (S.coach.building) {
     return `<section class="card" id="plan" aria-live="polite">
-      <div class="thinking"><span class="spin" aria-hidden="true"></span><div><b>Coach is building your workout… <span id="build-secs" class="num">0s</span></b><p class="small muted">Checking your dumbbells, your last workouts and how you feel. Usually a few seconds.</p></div></div>
+      <div class="thinking"><span class="spin" aria-hidden="true"></span><div><b>Coach is building your workout… <span id="build-secs" class="num">0s</span></b><p class="small muted">Checking your dumbbells, your last workouts and how you feel. This can take a minute or two.</p></div></div>
       <button class="btn ghost" data-act="build-stop">Stop</button>
     </section>`;
   }
   const cd = coachDoc();
   let err = cd.err ? `<div class="note"><span class="t">Heads up</span><p class="small">${esc(cd.err)}</p></div>` : '';
-  if (cd.building && !cd.draft) err += '<div class="note"><span class="t">Build got interrupted</span><p class="small">The app closed before the coach finished. Tap Build again. It only takes a few seconds now.</p></div>';
+  if (cd.building && !cd.draft) err += '<div class="note"><span class="t">Build got interrupted</span><p class="small">The app closed before the coach finished. Tap Build again and keep the app open until your plan shows up.</p></div>';
   const p = cd.draft;
   if (!p || !Array.isArray(p.ex)) return err ? `<section class="card" id="plan">${err}</section>` : '';
   const when = cd.at ? (keyOf(new Date(cd.at)) === todayKey() ? `today at ${new Date(cd.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : fmtDay(keyOf(new Date(cd.at)))) : '';
@@ -2959,11 +2960,6 @@ async function initAI() {
   if (typeof SAMPLE !== 'function') { SAMPLE = null; S.ai = 'off'; S.aiWhy = 'unavailable'; }
   else {
     S.ai = 'ready'; S.aiWhy = null;
-    // the fast model answers in a second or two; fall back to the default model where it isn't offered
-    try {
-      const lim = typeof SAMPLE.limits === 'function' ? await SAMPLE.limits() : null;
-      if (lim && Array.isArray(lim.modelTiers) && !lim.modelTiers.includes('quick')) TIER = null;
-    } catch (e) { /* keep the fast model */ }
     if (PERMS) {
       try { S.aiPerm = await PERMS.state('sample'); } catch (e) { S.aiPerm = null; }
       if (S.aiPerm === 'denied') { S.ai = 'off'; S.aiWhy = 'denied'; }
