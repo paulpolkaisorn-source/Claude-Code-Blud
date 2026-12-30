@@ -8,8 +8,8 @@ A dreamcore mansion and open map for a game: 42 rooms on five levels, three towe
 
 | File | What it is |
 | --- | --- |
-| `export/dreamcore_map.glb` | The map to look at: 790,528 triangles, 64 materials, 32 tiling textures packed inside |
-| `export/dreamcore_collision.glb` | Simplified shapes for physics: 320,256 triangles, no materials. Each mesh name ends in `-col` |
+| `export/dreamcore_map.glb` | The map to look at: 790,504 triangles, 64 materials, 32 tiling textures packed inside |
+| `export/dreamcore_collision.glb` | Simplified shapes for physics: 320,232 triangles, no materials. Each mesh name ends in `-col` |
 | `export/map_data.json` | Spawn point, room centres and sizes, landmarks, and 264 light positions with colour and range |
 | `src/` | The generator that makes all three |
 

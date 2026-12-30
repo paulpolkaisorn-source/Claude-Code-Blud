@@ -240,10 +240,10 @@ function shell() {
     for (const z of [-7, 0, 5, 10, 15]) box('trim', -1.1, 39.9, z - .3, 1.1, 41.4, z); // sills into the clock tower
     for (const s of [-1, 1]) for (const z of [0, 5, 10]) box('trim', Math.min(s * 19.9, s * 20.4), 24.9, z - .3, Math.max(s * 19.9, s * 20.4), 27.1, z);
     // porch and balcony
-    box('marble', -7, -5, -.8, 7, -.3, 0); for (let i = 1; i < 4; i++) box('marble', -7 - i * .4, -5 - i * .4, -.8, 7 + i * .4, -.3, -i * .2);
-    for (const x of [-6.2, -2.6, 2.6, 6.2]) at(x, -4.3, 0, 0, () => P.column(4.6, .34)); box('trim', -7, -5, 4.6, 7, -.3, 5); box('checker', -6.8, -4.8, 5, 6.8, -.3, 5.03); at(-6.8, -4.8, 5.03, 0, () => P.balustrade(13.6)); for (const x of [-6.8, 6.8]) at(x, -4.8, 5.03, 90, () => P.balustrade(4.4));
+    box('marble', -7, -5, -.8, 7, -.3, .16); box('marble', -7.4, -5.4, -.8, 7.4, -.3, .13);
+    for (const x of [-6.2, -2.6, 2.6, 6.2]) at(x, -4.3, .16, 0, () => P.column(4.44, .34)); box('trim', -7, -5, 4.6, 7, -.3, 5); box('checker', -6.8, -4.8, 5, 6.8, -.3, 5.03); at(-6.8, -4.8, 5.03, 0, () => P.balustrade(13.6)); for (const x of [-6.8, 6.8]) at(x, -4.8, 5.03, 90, () => P.balustrade(4.4));
     prism('trim', [[-3.4, 4.6], [3.4, 4.6], [0, 6.4]], -5.25, -5.02, 'y', no); at(0, -5.3, 5.2, 0, () => P.eye(.5, 'purple')); at(0, -2.6, 4.6, 0, () => P.pendant(.5, 'pink'));
-    for (const s of [-1, 1]) { at(s * 4.4, -2, 0, s * -20, () => P.sofa('mint', 1.8)); at(s * 5, -3, 5.03, 0, () => P.roundTable(.5)); }
+    for (const s of [-1, 1]) { at(s * 4.4, -2, .16, s * -20, () => P.sofa('mint', 1.8)); at(s * 5, -3, 5.03, 0, () => P.roundTable(.5)); }
   });
   zone('house_roof', () => {
     for (const s of [-1, 1]) prism('roof', [[s * 21.4, roofZ(21.4)], [s * 21.4, roofZ(21.4) + .55], [0, 31.15], [0, 30.6]], -1.4, 41.2, 'y');
