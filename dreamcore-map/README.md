@@ -23,7 +23,7 @@ A dreamcore mansion and open map for a game: 42 rooms on five levels, three towe
 
 ## Player size
 
-Checked with a walking player who can step up low stairs: 63 of 63 rooms and landmarks can be reached from the spawn point without jumping. The player starts beside the bed on the waking isle, 236 m in front of the house.
+Set the character's step height to 0.35 m or more. Checked with a player 1.8 m tall and 0.3 m in radius: 63 of 63 rooms and landmarks can be reached from the spawn point without jumping. With a 0.3 m step, only the pond pier needs a jump. The player starts beside the bed on the waking isle, 236 m in front of the house.
 
 ## Parts you can hide, stream or animate
 
